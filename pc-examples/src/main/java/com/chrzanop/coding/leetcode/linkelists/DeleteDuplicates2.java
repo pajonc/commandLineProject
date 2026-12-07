@@ -2,6 +2,7 @@ package com.chrzanop.coding.leetcode.linkelists;
 
 public class DeleteDuplicates2 {
 
+    //O(n) time and O(1) extra space
     public ListNode deleteDuplicates(ListNode head) {
 
         if(head == null || head.next == null) return head;
@@ -30,6 +31,26 @@ public class DeleteDuplicates2 {
                 pointerA = pointerA.next;
                 pointerB = pointerB.next;
             }
+        }
+        return dummy.next;
+    }
+
+    //O(n) time and O(1) extra space
+    public ListNode deleteDuplicatesAI(ListNode head) {
+        ListNode dummy = new ListNode(-1, head);
+        ListNode prev = dummy;
+        ListNode cur = head;
+
+        while (cur != null) {
+            if (cur.next != null && cur.val == cur.next.val) {
+                while (cur.next != null && cur.val == cur.next.val) {
+                    cur = cur.next;
+                }
+                prev.next = cur.next;   // skip the whole run of duplicates
+            } else {
+                prev = prev.next;
+            }
+            cur = cur.next;
         }
         return dummy.next;
     }
