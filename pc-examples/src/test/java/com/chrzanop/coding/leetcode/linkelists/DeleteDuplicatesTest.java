@@ -31,7 +31,7 @@ class DeleteDuplicatesTest {
     }
 
     @Test
-    void testRotateByOne() {
+    void testRemoveDuplicates() {
         DeleteDuplicates.ListNode head = createList(1, 1, 2, 3, 3, 4, 5);
         DeleteDuplicates.ListNode result = deleteDuplicates.deleteDuplicates(head);
         assertThat(listToArray(result)).containsExactly( 1, 2, 3, 4, 5);
