@@ -76,6 +76,9 @@ class FizzBuzz {
                     break;
                 }
                 while (true) {
+                    if (next.get() > n) {
+                        break;
+                    }
                     if (next.get() % 3 == 0 && next.get() % 5 != 0) {
                         // "fizz"
                         break;
@@ -92,21 +95,23 @@ class FizzBuzz {
                     }
                     fizzCondition.await();
                 }
-                printFizz.run();
-                next.incrementAndGet();
+                if (next.get() <= n) {
+                    printFizz.run();
+                    next.incrementAndGet();
 
-                if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                    // fizzbuzz
-                    fizzBuzzCondition.signalAll();
-                } else if (next.get() % 3 == 0) {
-                    // fizz
-                    fizzCondition.signalAll();
-                } else if (next.get() % 5 == 0) {
-                    // buzz
-                    buzzCondition.signalAll();
-                } else {
-                    // i
-                    numberCondition.signalAll();
+                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
+                        // fizzbuzz
+                        fizzBuzzCondition.signalAll();
+                    } else if (next.get() % 3 == 0) {
+                        // fizz
+                        fizzCondition.signalAll();
+                    } else if (next.get() % 5 == 0) {
+                        // buzz
+                        buzzCondition.signalAll();
+                    } else {
+                        // i
+                        numberCondition.signalAll();
+                    }
                 }
 
 
@@ -131,6 +136,9 @@ class FizzBuzz {
                 }
 
                 while (true) {
+                    if (next.get() > n) {
+                        break;
+                    }
                     if (next.get() % 5 == 0 && next.get() % 3 != 0) {
                         // "buzz"
                         break;
@@ -147,21 +155,23 @@ class FizzBuzz {
                     }
                     buzzCondition.await();
                 }
-                printBuzz.run();
-                next.incrementAndGet();
+                if (next.get() <= n) {
+                    printBuzz.run();
+                    next.incrementAndGet();
 
-                if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                    // fizzbuzz
-                    fizzBuzzCondition.signalAll();
-                } else if (next.get() % 3 == 0) {
-                    // fizz
-                    fizzCondition.signalAll();
-                } else if (next.get() % 5 == 0) {
-                    // buzz
-                    buzzCondition.signalAll();
-                } else {
-                    // i
-                    numberCondition.signalAll();
+                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
+                        // fizzbuzz
+                        fizzBuzzCondition.signalAll();
+                    } else if (next.get() % 3 == 0) {
+                        // fizz
+                        fizzCondition.signalAll();
+                    } else if (next.get() % 5 == 0) {
+                        // buzz
+                        buzzCondition.signalAll();
+                    } else {
+                        // i
+                        numberCondition.signalAll();
+                    }
                 }
             } finally {
                 lock.unlock();
@@ -185,6 +195,9 @@ class FizzBuzz {
                 }
 
                 while (true) {
+                    if (next.get() > n) {
+                        break;
+                    }
                     if (next.get() % 3 == 0 && next.get() % 5 == 0) {
                         // "fizzbuzz"
                         break;
@@ -201,21 +214,23 @@ class FizzBuzz {
                     }
                     fizzBuzzCondition.await();
                 }
-                printFizzBuzz.run();
-                next.incrementAndGet();
+                if (next.get() <= n) {
+                    printFizzBuzz.run();
+                    next.incrementAndGet();
 
-                if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                    // fizzbuzz
-                    fizzBuzzCondition.signalAll();
-                } else if (next.get() % 3 == 0) {
-                    // fizz
-                    fizzCondition.signalAll();
-                } else if (next.get() % 5 == 0) {
-                    // buzz
-                    buzzCondition.signalAll();
-                } else {
-                    // i
-                    numberCondition.signalAll();
+                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
+                        // fizzbuzz
+                        fizzBuzzCondition.signalAll();
+                    } else if (next.get() % 3 == 0) {
+                        // fizz
+                        fizzCondition.signalAll();
+                    } else if (next.get() % 5 == 0) {
+                        // buzz
+                        buzzCondition.signalAll();
+                    } else {
+                        // i
+                        numberCondition.signalAll();
+                    }
                 }
 
             } finally {
@@ -240,6 +255,9 @@ class FizzBuzz {
                 }
 
                 while (true) {
+                    if (next.get() > n) {
+                        break;
+                    }
                     if (next.get() % 3 == 0 && next.get() % 5 == 0) {
                         fizzBuzzCondition.signalAll();
                     } else if (next.get() % 3 == 0) {
@@ -252,21 +270,23 @@ class FizzBuzz {
                     }
                     numberCondition.await();
                 }
-                printNumber.accept(next.get());
-                next.incrementAndGet();
+                if (next.get() <= n) {
+                    printNumber.accept(next.get());
+                    next.incrementAndGet();
 
-                if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                    // fizzbuzz
-                    fizzBuzzCondition.signalAll();
-                } else if (next.get() % 3 == 0) {
-                    // fizz
-                    fizzCondition.signalAll();
-                } else if (next.get() % 5 == 0) {
-                    // buzz
-                    buzzCondition.signalAll();
-                } else {
-                    // i
-                    numberCondition.signalAll();
+                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
+                        // fizzbuzz
+                        fizzBuzzCondition.signalAll();
+                    } else if (next.get() % 3 == 0) {
+                        // fizz
+                        fizzCondition.signalAll();
+                    } else if (next.get() % 5 == 0) {
+                        // buzz
+                        buzzCondition.signalAll();
+                    } else {
+                        // i
+                        numberCondition.signalAll();
+                    }
                 }
             } finally {
                 lock.unlock();
