@@ -50,255 +50,111 @@ class FizzBuzz {
         for (Thread t : threads) t.join();
     }
 
-    private int n;
+    private final int n;
+    private int current = 1;
 
-    private ReentrantLock lock = new ReentrantLock();
-    private Condition fizzCondition = lock.newCondition();
-    private Condition buzzCondition = lock.newCondition();
-    private Condition fizzBuzzCondition = lock.newCondition();
-    private Condition numberCondition = lock.newCondition();
-    private AtomicInteger next = new AtomicInteger(1);
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Condition condNumber = lock.newCondition();
+    private final Condition condFizz = lock.newCondition();
+    private final Condition condBuzz = lock.newCondition();
+    private final Condition condFizzBuzz = lock.newCondition();
 
     public FizzBuzz(int n) {
         this.n = n;
     }
 
-    // printFizz.run() outputs "fizz".
+    // Thread A: prints "fizz"
     public void fizz(Runnable printFizz) throws InterruptedException {
-
-        for (int i = 1; i <= 15; i++) {
-            lock.lock();
-            try {
-                if (next.get() > 15) {
-                    fizzBuzzCondition.signalAll();
-                    buzzCondition.signalAll();
-                    numberCondition.signalAll();
-                    break;
+        lock.lock();
+        try {
+            while (current <= n) {
+                if (!isFizz(current)) {
+                    condFizz.await();
+                    continue;
                 }
-                while (true) {
-                    if (next.get() > n) {
-                        break;
-                    }
-                    if (next.get() % 3 == 0 && next.get() % 5 != 0) {
-                        // "fizz"
-                        break;
-                    }
-                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                        // "fizzbuzz"
-                        fizzBuzzCondition.signalAll();
-                    } else if (next.get() % 5 == 0 && next.get() % 3 != 0) {
-                        // "buzz"
-                        buzzCondition.signalAll();
-                    } else {
-                        // i
-                        numberCondition.signalAll();
-                    }
-                    fizzCondition.await();
-                }
-                if (next.get() <= n) {
-                    printFizz.run();
-                    next.incrementAndGet();
-
-                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                        // fizzbuzz
-                        fizzBuzzCondition.signalAll();
-                    } else if (next.get() % 3 == 0) {
-                        // fizz
-                        fizzCondition.signalAll();
-                    } else if (next.get() % 5 == 0) {
-                        // buzz
-                        buzzCondition.signalAll();
-                    } else {
-                        // i
-                        numberCondition.signalAll();
-                    }
-                }
-
-
-            } finally {
-                lock.unlock();
+                printFizz.run();
+                advance();
             }
+        } finally {
+            lock.unlock();
         }
-
     }
 
-    // printBuzz.run() outputs "buzz".
+    // Thread B: prints "buzz"
     public void buzz(Runnable printBuzz) throws InterruptedException {
-
-        for (int i = 1; i <= 15; i++) {
-            lock.lock();
-            try {
-                if (next.get() > 15) {
-                    fizzBuzzCondition.signalAll();
-                    fizzCondition.signalAll();
-                    numberCondition.signalAll();
-                    break;
+        lock.lock();
+        try {
+            while (current <= n) {
+                if (!isBuzz(current)) {
+                    condBuzz.await();
+                    continue;
                 }
-
-                while (true) {
-                    if (next.get() > n) {
-                        break;
-                    }
-                    if (next.get() % 5 == 0 && next.get() % 3 != 0) {
-                        // "buzz"
-                        break;
-                    }
-                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                        // "fizzbuzz"
-                        fizzBuzzCondition.signalAll();
-                    } else if (next.get() % 3 == 0 && next.get() % 5 != 0) {
-                        // "fizz"
-                        fizzCondition.signalAll();
-                    } else {
-                        // i
-                        numberCondition.signalAll();
-                    }
-                    buzzCondition.await();
-                }
-                if (next.get() <= n) {
-                    printBuzz.run();
-                    next.incrementAndGet();
-
-                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                        // fizzbuzz
-                        fizzBuzzCondition.signalAll();
-                    } else if (next.get() % 3 == 0) {
-                        // fizz
-                        fizzCondition.signalAll();
-                    } else if (next.get() % 5 == 0) {
-                        // buzz
-                        buzzCondition.signalAll();
-                    } else {
-                        // i
-                        numberCondition.signalAll();
-                    }
-                }
-            } finally {
-                lock.unlock();
+                printBuzz.run();
+                advance();
             }
+        } finally {
+            lock.unlock();
         }
-
-
     }
 
-    // printFizzBuzz.run() outputs "fizzbuzz".
+    // Thread C: prints "fizzbuzz"
     public void fizzbuzz(Runnable printFizzBuzz) throws InterruptedException {
-
-        for (int i = 1; i <= 15; i++) {
-            lock.lock();
-            try {
-                if (next.get() > 15) {
-                    fizzCondition.signalAll();
-                    buzzCondition.signalAll();
-                    numberCondition.signalAll();
-                    break;
+        lock.lock();
+        try {
+            while (current <= n) {
+                if (!isFizzBuzz(current)) {
+                    condFizzBuzz.await();
+                    continue;
                 }
-
-                while (true) {
-                    if (next.get() > n) {
-                        break;
-                    }
-                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                        // "fizzbuzz"
-                        break;
-                    }
-                    if (next.get() % 3 == 0 && next.get() % 5 != 0) {
-                        // "fizz"
-                        fizzCondition.signalAll();
-                    } else if (next.get() % 5 == 0 && next.get() % 3 != 0) {
-                        // "buzz"
-                        buzzCondition.signalAll();
-                    } else {
-                        // i
-                        numberCondition.signalAll();
-                    }
-                    fizzBuzzCondition.await();
-                }
-                if (next.get() <= n) {
-                    printFizzBuzz.run();
-                    next.incrementAndGet();
-
-                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                        // fizzbuzz
-                        fizzBuzzCondition.signalAll();
-                    } else if (next.get() % 3 == 0) {
-                        // fizz
-                        fizzCondition.signalAll();
-                    } else if (next.get() % 5 == 0) {
-                        // buzz
-                        buzzCondition.signalAll();
-                    } else {
-                        // i
-                        numberCondition.signalAll();
-                    }
-                }
-
-            } finally {
-                lock.unlock();
+                printFizzBuzz.run();
+                advance();
             }
+        } finally {
+            lock.unlock();
         }
-
-
     }
 
-    // printNumber.accept(x) outputs "x", where x is an integer.
+    // Thread D: prints numbers
     public void number(IntConsumer printNumber) throws InterruptedException {
-
-        for (int i = 1; i <= 15; i++) {
-            lock.lock();
-            try {
-                if (next.get() > 15) {
-                    fizzBuzzCondition.signalAll();
-                    fizzCondition.signalAll();
-                    buzzCondition.signalAll();
-                    break;
+        lock.lock();
+        try {
+            while (current <= n) {
+                if (!isNumber(current)) {
+                    condNumber.await();
+                    continue;
                 }
-
-                while (true) {
-                    if (next.get() > n) {
-                        break;
-                    }
-                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                        fizzBuzzCondition.signalAll();
-                    } else if (next.get() % 3 == 0) {
-                        fizzCondition.signalAll();
-                    } else if (next.get() % 5 == 0) {
-                        buzzCondition.signalAll();
-                    } else {
-                        // i
-                        break;
-                    }
-                    numberCondition.await();
-                }
-                if (next.get() <= n) {
-                    printNumber.accept(next.get());
-                    next.incrementAndGet();
-
-                    if (next.get() % 3 == 0 && next.get() % 5 == 0) {
-                        // fizzbuzz
-                        fizzBuzzCondition.signalAll();
-                    } else if (next.get() % 3 == 0) {
-                        // fizz
-                        fizzCondition.signalAll();
-                    } else if (next.get() % 5 == 0) {
-                        // buzz
-                        buzzCondition.signalAll();
-                    } else {
-                        // i
-                        numberCondition.signalAll();
-                    }
-                }
-            } finally {
-                lock.unlock();
+                printNumber.accept(current);
+                advance();
             }
+        } finally {
+            lock.unlock();
         }
     }
 
+    // Called while holding the lock. Advances to the next number and
+    // wakes the thread responsible for it (or all threads at the end).
+    private void advance() {
+        current++;
+        if (current > n) {
+            condFizz.signalAll();
+            condBuzz.signalAll();
+            condFizzBuzz.signalAll();
+            condNumber.signalAll();
+            return;
+        }
+        if (isFizzBuzz(current)) {
+            condFizzBuzz.signal();
+        } else if (isFizz(current)) {
+            condFizz.signal();
+        } else if (isBuzz(current)) {
+            condBuzz.signal();
+        } else {
+            condNumber.signal();
+        }
+    }
 
     private boolean isFizzBuzz(int i) { return i % 15 == 0; }
     private boolean isFizz(int i)     { return i % 3 == 0 && i % 5 != 0; }
     private boolean isBuzz(int i)     { return i % 5 == 0 && i % 3 != 0; }
     private boolean isNumber(int i)   { return i % 3 != 0 && i % 5 != 0; }
-
-
 }
